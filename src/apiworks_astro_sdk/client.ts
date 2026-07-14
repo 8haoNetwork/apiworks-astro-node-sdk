@@ -1,4 +1,4 @@
-import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance } from 'axios';
 import { z } from 'zod';
 import {
   ApiRespSchema,
@@ -7,6 +7,7 @@ import {
   DoublePointQry, DoublePointQrySchema,
   SpTransitDateQry, SpTransitDateQrySchema,
   DpTransitDateQry, DpTransitDateQrySchema,
+  SignQry, SignQrySchema,
   ScopeQryReq, ScopeQryReqSchema,
   ZiweiNatalQry, ZiweiNatalQrySchema,
   ZiweiQry, ZiweiQrySchema,
@@ -14,6 +15,8 @@ import {
   BaziNatalQry, BaziNatalQrySchema,
   BaziFlowQry, BaziFlowQrySchema,
   BaziMatchQry, BaziMatchQrySchema,
+  QimenQry, QimenQrySchema,
+  LiurenQry, LiurenQrySchema,
   RomanticCreateQry, RomanticCreateQrySchema,
   TogetherCreateQry, TogetherCreateQrySchema,
   WeeklyScopeCreateQry, WeeklyScopeCreateQrySchema,
@@ -29,6 +32,8 @@ import {
   BaziSummaryVO, BaziSummaryVOSchema,
   MySignRespVo, MySignRespVoSchema,
   NaksVo, NaksVoSchema,
+  QimenResultVo, QimenResultVoSchema,
+  LiurenResultVo, LiurenResultVoSchema,
   ScopeRespVo, ScopeRespVoSchema,
   SignCompatVo, SignCompatVoSchema,
   SignVo, SignVoSchema,
@@ -277,31 +282,41 @@ export class AstroCloudClient {
   // ----- Sign -----
 
   /**
-   * POST /mySign/{uid} - My sign (sun sign) for user
+   * POST /mySign/{uid} - My sign (requires birth point body)
    */
-  async my_sign(uid: string): Promise<ApiResp<MySignRespVo>> {
-    return this.request('POST', `/mySign/${uid}`, MySignRespVoSchema);
+  async my_sign(uid: string, qry: SignQry): Promise<ApiResp<MySignRespVo>> {
+    const validatedQry = SignQrySchema.parse(qry);
+    return this.request('POST', `/mySign/${uid}`, MySignRespVoSchema, validatedQry);
   }
 
   /**
-   * GET /signs - List all signs
+   * GET /signs - List all signs. Optional lang query (zh-Hans/zh-Hant/en).
    */
-  async signs_list(): Promise<ApiResp<SignVo[]>> {
-    return this.request('GET', '/signs', z.array(SignVoSchema));
+  async signs_list(lang?: string): Promise<ApiResp<SignVo[]>> {
+    const params = lang ? { lang } : undefined;
+    return this.request('GET', '/signs', z.array(SignVoSchema), undefined, params);
   }
 
   /**
-   * GET /signs/{sign_id} - Sign detail
+   * GET /signs/{sign_id} - Sign detail. Optional lang query.
    */
-  async sign_info(sign_id: string): Promise<ApiResp<SignVo>> {
-    return this.request('GET', `/signs/${sign_id}`, SignVoSchema);
+  async sign_info(sign_id: string, lang?: string): Promise<ApiResp<SignVo>> {
+    const params = lang ? { lang } : undefined;
+    return this.request('GET', `/signs/${sign_id}`, SignVoSchema, undefined, params);
   }
 
   /**
-   * GET /signs/{sign_id}/compat - Sign compatibility
+   * GET /signs/{sign_id}/compat - Sign compatibility. Optional lang query.
    */
-  async sign_compat(sign_id: string): Promise<ApiResp<Record<string, SignCompatVo[]>>> {
-    return this.request('GET', `/signs/${sign_id}/compat`, z.record(z.string(), z.array(SignCompatVoSchema)));
+  async sign_compat(sign_id: string, lang?: string): Promise<ApiResp<Record<string, SignCompatVo[]>>> {
+    const params = lang ? { lang } : undefined;
+    return this.request(
+      'GET',
+      `/signs/${sign_id}/compat`,
+      z.record(z.string(), z.array(SignCompatVoSchema)),
+      undefined,
+      params
+    );
   }
 
   // ----- Scope -----
@@ -416,6 +431,24 @@ export class AstroCloudClient {
   async bazi_summary(qry: BaziNatalQry): Promise<ApiResp<BaziSummaryVO>> {
     const validatedQry = BaziNatalQrySchema.parse(qry);
     return this.request('POST', '/bazi/summary', BaziSummaryVOSchema, validatedQry);
+  }
+
+  // ----- Sanshi: Qimen / Liuren -----
+
+  /**
+   * POST /qimen - 奇门遁甲排盘
+   */
+  async qimen(qry: QimenQry): Promise<ApiResp<QimenResultVo>> {
+    const validatedQry = QimenQrySchema.parse(qry);
+    return this.request('POST', '/qimen', QimenResultVoSchema, validatedQry);
+  }
+
+  /**
+   * POST /liuren - 大六壬 / 金口诀排盘
+   */
+  async liuren(qry: LiurenQry): Promise<ApiResp<LiurenResultVo>> {
+    const validatedQry = LiurenQrySchema.parse(qry);
+    return this.request('POST', '/liuren', LiurenResultVoSchema, validatedQry);
   }
 
   // ----- Report -----

@@ -7,6 +7,7 @@ export const SignGuardianSchema = z.object({
   planet_code: z.string().describe('行星代码'),
   planet_en: z.string().describe('行星英文名'),
   planet_cn: z.string().describe('行星中文名'),
+  planet_name: z.string().default('').describe('行星本地化名称（随 lang）'),
   planet_font: z.string().describe('行星字体'),
 });
 
@@ -15,6 +16,7 @@ export const SignPlanetArraySchema = z.object({
   planet_code: z.string().describe('行星代码'),
   planet_en: z.string().describe('行星英文名'),
   planet_cn: z.string().describe('行星中文名'),
+  planet_name: z.string().default('').describe('行星本地化名称（随 lang）'),
   longitude: z.number().describe('行星黄道经度'),
   house_id: z.number().describe('行星所在宫位ID'),
   speed: z.number().describe('行星速度'),
@@ -33,6 +35,7 @@ export const ChartSignVoSchema = z.object({
   sign_id: z.number().describe('星座ID'),
   sign_en: z.string().describe('星座英文名'),
   sign_cn: z.string().describe('星座中文名'),
+  sign_name: z.string().default('').describe('星座本地化名称（随 lang）'),
   sign_font: z.string().describe('星座字体'),
   sign_attribute: z.array(z.string()).default([]).describe('星座属性'),
   sign_guardian: z.array(SignGuardianSchema).default([]).describe('守护星列表'),
@@ -44,6 +47,7 @@ export const PlanetAllowDegreeSchema = z.object({
   planet_code: z.string().describe('对方行星代码'),
   planet_en: z.string().describe('对方行星英文名'),
   planet_cn: z.string().describe('对方行星中文名'),
+  planet_name: z.string().default('').describe('对方行星本地化名称（随 lang）'),
   planet_font: z.string().describe('对方行星字体'),
   current_longitude: z.number().describe('对方行星当前黄道经度'),
   asp_angle: z.number().describe('相位角度'),
@@ -61,6 +65,7 @@ export const PlanetSignInfoSchema = z.object({
   sign_id: z.number().describe('星座ID'),
   sign_en: z.string().describe('星座英文名'),
   sign_cn: z.string().describe('星座中文名'),
+  sign_name: z.string().default('').describe('星座本地化名称（随 lang）'),
   sign_font: z.string().describe('星座字体'),
 });
 
@@ -70,6 +75,7 @@ export const PlanetVoSchema = z.object({
   planet_en: z.string().describe('行星英文名'),
   planet_code: z.string().describe('行星代码'),
   planet_cn: z.string().describe('行星中文名'),
+  planet_name: z.string().default('').describe('行星本地化名称（随 lang）'),
   longitude: z.number().describe('行星黄道经度'),
   house_id: z.number().describe('行星所在宫位ID'),
   speed: z.number().describe('行星速度'),
@@ -89,6 +95,7 @@ export const HouseSignInfoSchema = z.object({
   sign_id: z.number().describe('星座ID'),
   sign_en: z.string().describe('星座英文名'),
   sign_cn: z.string().describe('星座中文名'),
+  sign_name: z.string().default('').describe('星座本地化名称（随 lang）'),
   sign_font: z.string().describe('星座字体'),
 });
 
@@ -97,6 +104,7 @@ export const MainPlanetSchema = z.object({
   planet_code: z.string().describe('行星代码'),
   planet_en: z.string().describe('行星英文名'),
   planet_cn: z.string().describe('行星中文名'),
+  planet_name: z.string().default('').describe('行星本地化名称（随 lang）'),
   planet_font: z.string().describe('行星字体'),
 });
 
@@ -109,6 +117,7 @@ export const HousePlanetArraySchema = z.object({
   planet_code: z.string().describe('行星代码'),
   planet_en: z.string().describe('行星英文名'),
   planet_cn: z.string().describe('行星中文名'),
+  planet_name: z.string().default('').describe('行星本地化名称（随 lang）'),
   planet_font: z.string().describe('行星字体'),
 });
 
@@ -127,6 +136,7 @@ export const AttributePlanetSchema = z.object({
   planet_en: z.string().describe('行星英文名'),
   planet_code: z.string().describe('行星代码'),
   planet_cn: z.string().describe('行星中文名'),
+  planet_name: z.string().default('').describe('行星本地化名称（随 lang）'),
   longitude: z.number().describe('行星黄道经度'),
   house_id: z.number().describe('行星所在宫位ID'),
   speed: z.number().describe('行星速度'),
@@ -137,6 +147,7 @@ export const AttributePlanetSchema = z.object({
   sign_id: z.number().describe('星座ID'),
   sign_en: z.string().describe('星座英文名'),
   sign_cn: z.string().describe('星座中文名'),
+  sign_name: z.string().default('').describe('星座本地化名称（随 lang）'),
   sign_font: z.string().describe('星座字体'),
 });
 
@@ -158,6 +169,8 @@ export const CorpusVoSchema = z.object({
   to_cn: z.string().describe('客体对象中文名'),
   from_en: z.string().describe('主体对象英文名'),
   to_en: z.string().describe('客体对象英文名'),
+  from_name: z.string().default('').describe('主体对象本地化名称（随 lang）'),
+  to_name: z.string().default('').describe('客体对象本地化名称（随 lang）'),
   type: z.string().describe('语料类型'),
   asp_angle: z.number().optional(),
   occurred_at_ts: z.number().optional(),
@@ -170,6 +183,37 @@ export const CorpusVoSchema = z.object({
   tip: z.string().optional(),
   title: z.string().describe('星象标题'),
   content: z.string().describe('语料内容'),
+});
+
+// ImpactInfo schema (运势语料对维度的影响倾向)
+export const ImpactInfoSchema = z.object({
+  key: z.string().describe('维度 key，如 love/study'),
+  cn_name: z.string().describe('维度本地化名'),
+  trend: z.string().describe('up | down'),
+});
+
+// ScopeInterpretVo schema (运势语料，含 impact_info)
+export const ScopeInterpretVoSchema = z.object({
+  chartType: z.string().describe('星盘类型'),
+  from_cn: z.string().describe('主体对象中文名'),
+  to_cn: z.string().describe('客体对象中文名'),
+  from_en: z.string().describe('主体对象英文名'),
+  to_en: z.string().describe('客体对象英文名'),
+  from_name: z.string().default('').describe('主体对象本地化名称（随 lang）'),
+  to_name: z.string().default('').describe('客体对象本地化名称（随 lang）'),
+  type: z.string().describe('语料类型'),
+  in_out: z.string().optional(),
+  occurred_at_ts: z.number().optional(),
+  start_days: z.number().optional(),
+  start_days_desc: z.string().optional(),
+  remain_days: z.number().optional(),
+  remain_days_desc: z.string().optional(),
+  total_span_days: z.number().optional(),
+  jx_type: z.string().optional(),
+  tip: z.string().optional(),
+  title: z.string().describe('星象标题'),
+  content: z.string().describe('语料内容'),
+  impact_info: z.array(ImpactInfoSchema).default([]),
 });
 
 // AstroDataVo schema
@@ -451,7 +495,7 @@ export const ScopeRespVoSchema = z.object({
   luck_info: z.array(LuckInfoVoSchema).default([]),
   sign_info: SignScopeVoSchema.optional(),
   comment: CommentVoSchema.optional(),
-  corpus: z.array(CorpusVoSchema).default([]).describe('运势语料'),
+  corpus: z.array(ScopeInterpretVoSchema).default([]).describe('运势语料'),
 });
 
 // Report related schemas
@@ -586,6 +630,8 @@ export type HouseVo = z.infer<typeof HouseVoSchema>;
 export type AttributePlanet = z.infer<typeof AttributePlanetSchema>;
 export type AttributeVo = z.infer<typeof AttributeVoSchema>;
 export type CorpusVo = z.infer<typeof CorpusVoSchema>;
+export type ImpactInfo = z.infer<typeof ImpactInfoSchema>;
+export type ScopeInterpretVo = z.infer<typeof ScopeInterpretVoSchema>;
 export type AstroDataVo = z.infer<typeof AstroDataVoSchema>;
 export type TransformInfo = z.infer<typeof TransformInfoSchema>;
 export type Star = z.infer<typeof StarSchema>;

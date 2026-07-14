@@ -1,6 +1,6 @@
 # apiworks-astro-node-sdk
 
-Node.js SDK for ApiWorks 星盘 API（[astro.apiworks.com](https://astro.apiworks.com)）。简化调用星盘、八字、紫微、星宿、运势、AI 报告等接口的代码开发。
+Node.js SDK for ApiWorks 星盘 API（[www.apiworks.com](https://www.apiworks.com)）。支持星盘、八字、紫微、奇门遁甲、大六壬、星宿、运势、AI 报告等能力（SDK v1.1.0）。
 
 ## 功能概览
 
@@ -11,7 +11,9 @@ Node.js SDK for ApiWorks 星盘 API（[astro.apiworks.com](https://astro.apiwork
 - **紫微斗数 (Ziwei)**：本命盘、排盘、含解读的排盘
 - **星宿 (Naks)**：27 星宿关系
 - **八字 (Bazi)**：命盘、流盘、合盘、总结
+- **三式 (Sanshi)**：奇门遁甲、大六壬 / 金口诀
 - **报告 (Report)**：桃花、周运、年运、合盘、财运等 AI 报告
+- **多语言**：请求体 / 查询参数 `lang`，支持 `zh-Hans`（默认）、`zh-Hant`、`en`（部分接口）
 
 ## 安装
 
@@ -31,6 +33,12 @@ npm run build
 - Node.js >= 14
 - axios >= 1.6
 - zod >= 3.22
+
+## 凭证（App ID / App Key）
+
+每个 `AstroCloudClient` 实例绑定**一对** `app_id` 与 `app_key`，该实例发出的全部请求都会带上这组凭证。
+
+ApiWorks 网站上，不同产品线接口可能对应**不同**的 App ID / App Key（具体以网站开通为准）。请按你实际开通的凭证使用：需要多组凭证时，为每组各建一个 Client。
 
 ## 快速开始
 
@@ -179,6 +187,42 @@ async function getNaksRelations() {
 getNaksRelations();
 ```
 
+**奇门遁甲 / 大六壬：**
+
+```typescript
+import { AstroCloudClient, QimenQry, LiurenQry } from 'apiworks-astro-node-sdk';
+
+const client = new AstroCloudClient({ app_id: '...', app_key: '...' });
+
+async function getSanshi() {
+  // 时家拆补转盘
+  const qm = await client.qimen({
+    qry_dt: '1999-10-17 21:00:00',
+    tz: 8,
+    type: 'shijia',
+    pai_method: 'zhuanpan',
+    ju_method: 'chaibu',
+    lang: 'zh-Hans',
+  });
+  if (qm.code === 0 && qm.data) {
+    console.log(qm.data.ju_display, Object.keys(qm.data.jiu_gong));
+  }
+
+  // 大六壬
+  const lr = await client.liuren({
+    qry_dt: '1999-10-17 21:00:00',
+    tz: 8,
+    type: 'daliuren',
+    gui_method: 'tian',
+  });
+  if (lr.code === 0 && lr.data) {
+    console.log(lr.data.ge_ju, lr.data.si_ke, lr.data.san_chuan);
+  }
+}
+
+getSanshi();
+```
+
 **双点星盘（行运/比较盘）：**
 
 ```typescript
@@ -274,7 +318,7 @@ npm install
 # 设置你的 app_id / app_key 后执行（不要提交到仓库）
 export APIWORKS_APP_ID="你的app_id"
 export APIWORKS_APP_KEY="你的app_key"
-node scripts/verify_sdk.ts
+npm run verify
 ```
 
 成功会打印 `验证通过，SDK 可用。`；若 `code != 0` 或报错，请检查凭证与网络。
@@ -286,15 +330,16 @@ apiworks-astro-node-sdk/
 ├── src/
 │   ├── apiworks_astro_sdk/
 │   │   ├── models/
-│   │   │   ├── common.ts     # ApiResp, TimeAndLocation
-│   │   │   ├── requests.ts   # 各类请求模型
-│   │   │   ├── responses.ts  # 各类响应模型
-│   │   │   └── index.ts      # 模型导出
-│   │   ├── client.ts         # AstroCloudClient
-│   │   └── index.ts          # 客户端导出
-│   └── index.ts              # 主导出
+│   │   │   ├── common.ts            # ApiResp, TimeAndLocation
+│   │   │   ├── requests.ts          # 各类请求模型（含 lang / 奇门 / 六壬）
+│   │   │   ├── responses.ts         # 各类响应模型
+│   │   │   ├── sanshi_responses.ts  # 奇门 / 大六壬响应 VO
+│   │   │   └── index.ts             # 模型导出
+│   │   ├── client.ts                # AstroCloudClient
+│   │   └── index.ts                 # 客户端导出
+│   └── index.ts                     # 主导出
 ├── scripts/
-│   └── verify_sdk.ts         # SDK 验证脚本
+│   └── verify_sdk.ts                # SDK 验证脚本
 ├── package.json
 ├── tsconfig.json
 └── README.md

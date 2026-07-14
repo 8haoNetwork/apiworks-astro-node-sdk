@@ -1,8 +1,12 @@
 import { z } from 'zod';
-import { TimeAndLocationSchema, TimeAndLocation } from './common';
+import { TimeAndLocationSchema } from './common';
+
+/** Supported app locales: zh-Hans (default) | zh-Hant | en */
+export const DEFAULT_LANG = 'zh-Hans';
 
 // Chart base query schema
 export const ChartBaseQrySchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans（简体，默认）| zh-Hant（繁体）| en'),
   bodies: z.array(z.string()).default(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'm']).describe('Planet body codes'),
   asteroids: z.array(z.string()).default([]).describe('Asteroid codes'),
   virtual_bodies: z.array(z.string()).default(['11']).describe('Virtual body codes'),
@@ -42,14 +46,23 @@ export const DpTransitDateQrySchema = ChartBaseQrySchema.merge(
   })
 );
 
+// Sign query (my_sign body)
+export const SignQrySchema = TimeAndLocationSchema.merge(
+  z.object({
+    lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant | en，默认 zh-Hans'),
+  })
+);
+
 // Scope query schema
 export const ScopeQryReqSchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant | en，默认 zh-Hans'),
   birth_point: TimeAndLocationSchema.describe('Birth time and location'),
   transit_point: TimeAndLocationSchema.describe('Transit time and location'),
 });
 
 // Ziwei natal query schema
 export const ZiweiNatalQrySchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant，默认 zh-Hans'),
   birth_dt: z.string().describe('Birth datetime, format: 1999-10-17 21:00:00'),
   tz: z.number().default(8).describe('Timezone'),
   gender: z.string().describe('male | female'),
@@ -79,9 +92,9 @@ export const NaksBirthInfoSchema = z.object({
 
 // Naks query schema
 export const NaksQrySchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant，默认 zh-Hans'),
   birth_info: NaksBirthInfoSchema.describe('User birth info'),
-  others_birth_info: z.array(NaksBirthInfoSchema).default([]).describe('Others\' birth info'),
-  target_dt: z.string().optional(),
+  others_birth_info: z.array(NaksBirthInfoSchema).default([]).describe("Others' birth info"),
   is_solar_time: z.boolean().default(false),
   is_late_zi: z.boolean().default(false),
   niu_xiu_handle: z.string().default('nvxiu').describe('nvxiu | douxiu'),
@@ -89,6 +102,7 @@ export const NaksQrySchema = z.object({
 
 // Bazi natal query schema
 export const BaziNatalQrySchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant，默认 zh-Hans'),
   birth_dt: z.string().describe('Birth datetime'),
   tz: z.number().default(8).describe('Timezone'),
   gender: z.string().describe('male | female'),
@@ -96,6 +110,10 @@ export const BaziNatalQrySchema = z.object({
   latitude: z.number().optional().default(39.91).describe('Latitude'),
   is_solar_time: z.boolean().default(false),
   is_late_zi: z.boolean().default(false),
+  ming_shen_gong_month_rule: z
+    .string()
+    .default('solar_term')
+    .describe('命身宫月支起算：solar_term（默认）| zhongqi'),
 });
 
 // Bazi flow query schema
@@ -108,11 +126,50 @@ export const BaziFlowQrySchema = BaziNatalQrySchema.merge(
 // Bazi match query schema
 export const BaziMatchQrySchema = BaziNatalQrySchema.merge(
   z.object({
-    other_birth_dt: z.string().describe('Other\'s birth datetime'),
-    other_tz: z.number().default(8).describe('Other\'s timezone'),
-    other_gender: z.string().describe('Other\'s gender: male | female'),
-    other_longitude: z.number().default(116.39).describe('Other\'s longitude'),
-    other_latitude: z.number().default(39.91).describe('Other\'s latitude'),
+    other_birth_dt: z.string().describe("Other's birth datetime"),
+    other_tz: z.number().default(8).describe("Other's timezone"),
+    other_dst_auto: z.boolean().default(true).describe("Other's auto DST (China)"),
+    other_gender: z.string().describe("Other's gender: male | female"),
+    other_longitude: z.number().default(116.39).describe("Other's longitude"),
+    other_latitude: z.number().default(39.91).describe("Other's latitude"),
+  })
+);
+
+// Sanshi: shared calendar fields for Qimen / Liuren
+export const SanshiCalendarQrySchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant，默认 zh-Hans'),
+  qry_dt: z.string().nullish().describe('Query datetime, format: 1999-10-17 21:00:00'),
+  tz: z.number().nullish().default(8).describe('Timezone'),
+  dst_auto: z.boolean().default(true).describe('Auto DST (China)'),
+  longitude: z.number().nullish().default(120.0).describe('Longitude for solar time'),
+  latitude: z.number().nullish().describe('Latitude for solar time'),
+  is_solar_time: z.boolean().default(false).describe('Use true solar time'),
+});
+
+// Qimen query schema
+export const QimenQrySchema = SanshiCalendarQrySchema.merge(
+  z.object({
+    type: z.string().default('shijia').describe('shijia | rijia | shanxiang'),
+    pai_method: z.string().default('zhuanpan').describe('zhuanpan | feipan'),
+    feipan_style: z
+      .string()
+      .default('zhigui')
+      .describe('飞盘子流派（仅 feipan）：zhigui | yinpan | faqiao | mingfa | kuonang'),
+    ju_method: z.string().nullish().describe('定局方法，省略时按 type 默认'),
+    with_liuren: z.boolean().nullish().default(false).describe('奇门穿壬（附六壬简数据）'),
+    shan: z.string().nullish().describe('兼容：坐山十二支拼音，如 zi'),
+    shan_mount: z.string().nullish().describe('坐山二十四山英文 code，如 gui'),
+    yuan: z.string().nullish().describe('三元：shang | zhong | xia'),
+    tianqin_ji: z.string().nullish().describe('天禽寄宫（山向+转盘）：kun2 | gen8 | seasonal'),
+  })
+);
+
+// Liuren query schema
+export const LiurenQrySchema = SanshiCalendarQrySchema.merge(
+  z.object({
+    type: z.string().default('daliuren').describe('daliuren | jinkoujue'),
+    di_fen: z.string().nullish().describe('金口诀地分：zi…hai'),
+    gui_method: z.string().default('tian').describe('tian | di'),
   })
 );
 
@@ -158,6 +215,7 @@ export type SinglePointQry = z.input<typeof SinglePointQrySchema>;
 export type DoublePointQry = z.input<typeof DoublePointQrySchema>;
 export type SpTransitDateQry = z.input<typeof SpTransitDateQrySchema>;
 export type DpTransitDateQry = z.input<typeof DpTransitDateQrySchema>;
+export type SignQry = z.input<typeof SignQrySchema>;
 export type ScopeQryReq = z.input<typeof ScopeQryReqSchema>;
 export type ZiweiNatalQry = z.input<typeof ZiweiNatalQrySchema>;
 export type ZiweiQry = z.input<typeof ZiweiQrySchema>;
@@ -166,6 +224,9 @@ export type NaksQry = z.input<typeof NaksQrySchema>;
 export type BaziNatalQry = z.input<typeof BaziNatalQrySchema>;
 export type BaziFlowQry = z.input<typeof BaziFlowQrySchema>;
 export type BaziMatchQry = z.input<typeof BaziMatchQrySchema>;
+export type SanshiCalendarQry = z.input<typeof SanshiCalendarQrySchema>;
+export type QimenQry = z.input<typeof QimenQrySchema>;
+export type LiurenQry = z.input<typeof LiurenQrySchema>;
 export type RomanticCreateQry = z.input<typeof RomanticCreateQrySchema>;
 export type TogetherCreateQry = z.input<typeof TogetherCreateQrySchema>;
 export type WeeklyScopeCreateQry = z.input<typeof WeeklyScopeCreateQrySchema>;
