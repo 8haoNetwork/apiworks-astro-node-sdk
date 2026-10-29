@@ -173,6 +173,50 @@ export const LiurenQrySchema = SanshiCalendarQrySchema.merge(
   })
 );
 
+// ----- Qizheng (七政四余 / 政余) -----
+
+/** 比较盘一方生辰 */
+export const QizhengPersonQrySchema = z.object({
+  birth_dt: z.string().describe('Birth datetime'),
+  tz: z.number().default(8).describe('Timezone'),
+  gender: z.string().describe('male | female'),
+  longitude: z.number().optional().default(116.39).describe('Longitude'),
+  latitude: z.number().optional().default(39.91).describe('Latitude'),
+  dst_auto: z.boolean().default(true).describe('Auto DST (China)'),
+  is_solar_time: z.boolean().default(false),
+  is_late_zi: z.boolean().default(false),
+});
+
+/** 七政四余本命盘请求 */
+export const QizhengNatalQrySchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant，默认 zh-Hans'),
+  birth_dt: z.string().describe('Birth datetime'),
+  tz: z.number().default(8).describe('Timezone'),
+  gender: z.string().describe('male | female'),
+  longitude: z.number().optional().default(116.39).describe('Longitude'),
+  latitude: z.number().optional().default(39.91).describe('Latitude'),
+  dst_auto: z.boolean().default(true).describe('Auto DST (China)'),
+  is_solar_time: z.boolean().default(false),
+  is_late_zi: z.boolean().default(false),
+  zodiac: z.string().default('tropical').describe('tropical | sidereal'),
+  xiu_ruler: z.string().default('modern').describe('modern（今宿）| ancient（古宿）'),
+});
+
+/** 七政四余排盘（本命 + 行运） */
+export const QizhengQrySchema = QizhengNatalQrySchema.merge(
+  z.object({
+    target_dt: z.string().nullish().describe('行运参照时刻；不传则当天 12:00:00'),
+  })
+);
+
+/** 七政四余比较盘；user_list 长度必须为 2：[0]=A，[1]=B */
+export const QizhengComparisonQrySchema = z.object({
+  lang: z.string().default(DEFAULT_LANG).describe('语言：zh-Hans | zh-Hant，默认 zh-Hans'),
+  user_list: z.array(QizhengPersonQrySchema).min(2).max(2),
+  zodiac: z.string().default('tropical').describe('tropical | sidereal'),
+  xiu_ruler: z.string().default('modern').describe('modern | ancient'),
+});
+
 // Romantic report create query schema
 export const RomanticCreateQrySchema = z.object({
   user_birth_point: TimeAndLocationSchema.describe('User birth point'),
@@ -227,6 +271,10 @@ export type BaziMatchQry = z.input<typeof BaziMatchQrySchema>;
 export type SanshiCalendarQry = z.input<typeof SanshiCalendarQrySchema>;
 export type QimenQry = z.input<typeof QimenQrySchema>;
 export type LiurenQry = z.input<typeof LiurenQrySchema>;
+export type QizhengPersonQry = z.input<typeof QizhengPersonQrySchema>;
+export type QizhengNatalQry = z.input<typeof QizhengNatalQrySchema>;
+export type QizhengQry = z.input<typeof QizhengQrySchema>;
+export type QizhengComparisonQry = z.input<typeof QizhengComparisonQrySchema>;
 export type RomanticCreateQry = z.input<typeof RomanticCreateQrySchema>;
 export type TogetherCreateQry = z.input<typeof TogetherCreateQrySchema>;
 export type WeeklyScopeCreateQry = z.input<typeof WeeklyScopeCreateQrySchema>;

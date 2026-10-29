@@ -17,6 +17,9 @@ import {
   BaziMatchQry, BaziMatchQrySchema,
   QimenQry, QimenQrySchema,
   LiurenQry, LiurenQrySchema,
+  QizhengNatalQry, QizhengNatalQrySchema,
+  QizhengQry, QizhengQrySchema,
+  QizhengComparisonQry, QizhengComparisonQrySchema,
   RomanticCreateQry, RomanticCreateQrySchema,
   TogetherCreateQry, TogetherCreateQrySchema,
   WeeklyScopeCreateQry, WeeklyScopeCreateQrySchema,
@@ -34,6 +37,10 @@ import {
   NaksVo, NaksVoSchema,
   QimenResultVo, QimenResultVoSchema,
   LiurenResultVo, LiurenResultVoSchema,
+  QizhengNatalVo, QizhengNatalVoSchema,
+  QizhengChartVo, QizhengChartVoSchema,
+  QizhengComparisonVo, QizhengComparisonVoSchema,
+  QizhengSpiritStarCatalogVo, QizhengSpiritStarCatalogVoSchema,
   ScopeRespVo, ScopeRespVoSchema,
   SignCompatVo, SignCompatVoSchema,
   SignVo, SignVoSchema,
@@ -449,6 +456,46 @@ export class AstroCloudClient {
   async liuren(qry: LiurenQry): Promise<ApiResp<LiurenResultVo>> {
     const validatedQry = LiurenQrySchema.parse(qry);
     return this.request('POST', '/liuren', LiurenResultVoSchema, validatedQry);
+  }
+
+  // ----- Qizheng (七政四余 / 政余) -----
+
+  /**
+   * POST /zhengyu/natal - 七政四余本命盘
+   */
+  async zhengyu_natal(qry: QizhengNatalQry): Promise<ApiResp<QizhengNatalVo>> {
+    const validatedQry = QizhengNatalQrySchema.parse(qry);
+    return this.request('POST', '/zhengyu/natal', QizhengNatalVoSchema, validatedQry);
+  }
+
+  /**
+   * POST /zhengyu/chart - 七政四余排盘（本命+行运）
+   */
+  async zhengyu_chart(qry: QizhengQry): Promise<ApiResp<QizhengChartVo>> {
+    const validatedQry = QizhengQrySchema.parse(qry);
+    return this.request('POST', '/zhengyu/chart', QizhengChartVoSchema, validatedQry);
+  }
+
+  /**
+   * POST /zhengyu/comparison - 七政四余比较盘
+   */
+  async zhengyu_comparison(qry: QizhengComparisonQry): Promise<ApiResp<QizhengComparisonVo>> {
+    const validatedQry = QizhengComparisonQrySchema.parse(qry);
+    return this.request('POST', '/zhengyu/comparison', QizhengComparisonVoSchema, validatedQry);
+  }
+
+  /**
+   * GET /zhengyu/spirit-stars/catalog - 神煞目录
+   */
+  async zhengyu_spirit_stars_catalog(lang?: string): Promise<ApiResp<QizhengSpiritStarCatalogVo>> {
+    const params = lang ? { lang } : undefined;
+    return this.request(
+      'GET',
+      '/zhengyu/spirit-stars/catalog',
+      QizhengSpiritStarCatalogVoSchema,
+      undefined,
+      params
+    );
   }
 
   // ----- Report -----

@@ -1,6 +1,6 @@
 # apiworks-astro-node-sdk
 
-Node.js SDK for ApiWorks 星盘 API（[www.apiworks.com](https://www.apiworks.com)）。支持星盘、八字、紫微、奇门遁甲、大六壬、星宿、运势、AI 报告等能力（SDK v1.1.0）。
+Node.js SDK for ApiWorks 星盘 API（[www.apiworks.com](https://www.apiworks.com)）。支持星盘、八字、紫微、七政四余、奇门遁甲、大六壬、星宿、运势、AI 报告等能力（SDK v1.2.0）。
 
 ## 功能概览
 
@@ -11,6 +11,7 @@ Node.js SDK for ApiWorks 星盘 API（[www.apiworks.com](https://www.apiworks.co
 - **紫微斗数 (Ziwei)**：本命盘、排盘、含解读的排盘
 - **星宿 (Naks)**：27 星宿关系
 - **八字 (Bazi)**：命盘、流盘、合盘、总结
+- **七政四余 (Zhengyu)**：本命盘、行运排盘、比较盘、神煞目录
 - **三式 (Sanshi)**：奇门遁甲、大六壬 / 金口诀
 - **报告 (Report)**：桃花、周运、年运、合盘、财运等 AI 报告
 - **多语言**：请求体 / 查询参数 `lang`，支持 `zh-Hans`（默认）、`zh-Hant`、`en`（部分接口）
@@ -187,6 +188,42 @@ async function getNaksRelations() {
 getNaksRelations();
 ```
 
+**七政四余（政余）：**
+
+```typescript
+import {
+  AstroCloudClient,
+  QizhengNatalQry,
+  QizhengQry,
+  QizhengComparisonQry,
+} from 'apiworks-astro-node-sdk';
+
+const client = new AstroCloudClient({ app_id: '...', app_key: '...' });
+
+async function getZhengyu() {
+  const natal = await client.zhengyu_natal({
+    birth_dt: '1973-09-05 05:48:31',
+    tz: 8,
+    gender: 'male',
+  });
+  const chart = await client.zhengyu_chart({
+    birth_dt: '1973-09-05 05:48:31',
+    tz: 8,
+    gender: 'male',
+    target_dt: '2026-08-28 12:00:00',
+  });
+  const cmp = await client.zhengyu_comparison({
+    user_list: [
+      { birth_dt: '1973-09-05 05:48:31', tz: 8, gender: 'male' },
+      { birth_dt: '2000-06-15 12:00:00', tz: 8, gender: 'female' },
+    ],
+  });
+  console.log(natal.data?.stars.length, chart.data?.flow_stars.length, cmp.data?.other_birth_dt);
+}
+
+getZhengyu();
+```
+
 **奇门遁甲 / 大六壬：**
 
 ```typescript
@@ -331,10 +368,11 @@ apiworks-astro-node-sdk/
 │   ├── apiworks_astro_sdk/
 │   │   ├── models/
 │   │   │   ├── common.ts            # ApiResp, TimeAndLocation
-│   │   │   ├── requests.ts          # 各类请求模型（含 lang / 奇门 / 六壬）
-│   │   │   ├── responses.ts         # 各类响应模型
-│   │   │   ├── sanshi_responses.ts  # 奇门 / 大六壬响应 VO
-│   │   │   └── index.ts             # 模型导出
+│   │   │   ├── requests.ts           # 各类请求模型（含 lang / 政余 / 奇门 / 六壬）
+│   │   │   ├── responses.ts          # 各类响应模型
+│   │   │   ├── qizheng_responses.ts  # 七政四余响应 VO
+│   │   │   ├── sanshi_responses.ts   # 奇门 / 大六壬响应 VO
+│   │   │   └── index.ts              # 模型导出
 │   │   ├── client.ts                # AstroCloudClient
 │   │   └── index.ts                 # 客户端导出
 │   └── index.ts                     # 主导出
